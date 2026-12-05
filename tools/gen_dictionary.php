@@ -3,7 +3,7 @@
 /**
  * Generates compact dictionary bytes for overtrue-pinyin from overtrue/pinyin PHP data.
  *
- * Usage: PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/overtrue-pinyin/data/dictionary.postcard
+ * Usage: PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/overtrue-pinyin/data/dictionary.json
  */
 
 declare(strict_types=1);

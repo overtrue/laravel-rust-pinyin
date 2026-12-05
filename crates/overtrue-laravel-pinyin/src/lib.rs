@@ -9,14 +9,5 @@ pub use overtrue_pinyin::{
 };
 pub use provider::OvertruePinyinServiceProvider;
 
-/// Type alias for injection: `Inject<PinyinGateway>` or `Inject<Converter>`.
+/// Injected shared [`Converter`] from the container (configured via `PINYIN_TONE_STYLE`).
 pub type PinyinGateway = Converter;
-
-/// Convenience wrapper using the shared container [`Converter`] default tone.
-///
-/// Prefer `Inject<Converter>` and calling `Pinyin::*` with an explicit [`ToneStyle`] per request
-/// when you need overrides.
-#[must_use]
-pub fn with_converter(converter: &Converter) -> Converter {
-    converter.clone()
-}

@@ -2,31 +2,33 @@
 
 ## Goal
 
-Ship **overtrue/pinyin 6.x–compatible** Chinese→pinyin APIs for Laravel Rust: a framework-agnostic core crate plus a thin Laravel integration.
+**overtrue/pinyin 6.x** behavior in Rust for Laravel Rust: `overtrue-pinyin` (core) + `overtrue-laravel-pinyin` (provider).
 
-## Workspace layout
+## Layout
 
 ```
-crates/overtrue-pinyin/           # no laravel dependency; dictionary in data/
-crates/overtrue-laravel-pinyin/   # ServiceProvider, Section config, DI
+crates/overtrue-pinyin/           # dictionary in data/dictionary.json
+crates/overtrue-laravel-pinyin/   # OvertruePinyinServiceProvider, PINYIN_TONE_STYLE
 ```
 
-## Hard rules
+## Rules
 
-1. Crate names **`overtrue-pinyin`** and **`overtrue-laravel-pinyin`** only — never `laravel-rust-*` or bare `laravel-*`.
-2. Laravel crate: **`laravel-rust = "=0.2.0"`**, `default-features = false`.
-3. No autodiscovery: apps register `OvertruePinyinServiceProvider` via `with_providers`.
-4. Prefer `Inject<Converter>` (alias `PinyinGateway`) in handlers; per-call tone via `Pinyin::sentence(text, tone)` when overriding config defaults.
-5. Dictionary changes: regenerate `crates/overtrue-pinyin/data/dictionary.json` with `tools/gen_dictionary.php` (document source in `data/README.md`).
+1. Crates: **`overtrue-pinyin`**, **`overtrue-laravel-pinyin`** only.
+2. **`laravel-rust = "=0.2.0"`**, `default-features = false`.
+3. Register `OvertruePinyinServiceProvider` via `with_providers` (no autodiscovery).
+4. Handlers: `Inject<PinyinGateway>` → `.sentence()` / `.name()`; overrides via `Pinyin::*` + `ToneStyle`.
+5. Dictionary: regenerate with `PINYIN_PHP_DATA=... php tools/gen_dictionary.php` → `data/dictionary.json` (from overtrue/pinyin `data/*.php`).
 6. Before push: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
-7. Rust toolchain **≥ 1.99** (`rust-toolchain.toml`).
+7. MSRV **1.99**, edition **2024**.
 
-## Testing
+## Tests
 
-- Core parity: `crates/overtrue-pinyin/tests/php_parity.rs` (README examples from overtrue/pinyin).
-- Laravel: `#[laravel::test(app = create)]` in `crates/overtrue-laravel-pinyin/tests/`.
+- `crates/overtrue-pinyin/tests/php_parity.rs` — classic README / upstream examples (你好, travel sentence, 单某某, passport, 重庆 heteronym, 欧阳 / 单单单, full_sentence, …).
+- `crates/overtrue-laravel-pinyin/tests/` — `#[laravel::test(app = create)]`.
 
-## Intentional v1 gaps vs PHP
+## Documented deviations vs PHP
 
-- No converter memory/cache/smart strategies (single in-memory dictionary load).
-- No CLI `bin/pinyin` (library + Laravel only).
+- No memory/cache/smart strategies (one lazy dictionary load).
+- `permalink` → `Result`.
+- No `bin/pinyin` CLI.
+- `Pinyin` + `Converter` instead of a static facade; `phrase` / `chars` kept because they exist in overtrue/pinyin 6.x.

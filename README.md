@@ -1,113 +1,106 @@
-# Laravel Rust Pinyin
+# overtrue / Laravel Rust Pinyin
 
-[![CI](https://github.com/overtrue/laravel-rust-pinyin/actions/workflows/ci.yml/badge.svg)](https://github.com/overtrue/laravel-rust-pinyin/actions/workflows/ci.yml)
+Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` **0.2.x**), aligned with [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x**. Framework-agnostic core plus a thin service provider. No autodiscovery, no facades—use `Inject<Converter>` (alias `PinyinGateway`) in handlers. Dictionary lineage matches overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/overtrue-pinyin/data/README.md`](crates/overtrue-pinyin/data/README.md).
 
-Chinese → pinyin for [Laravel Rust](https://laravel.com/rust), with APIs aligned to [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x** (tone styles, surnames, passport spellings, heteronyms, permalink, abbr).
-
-**Crates**
+## Crates
 
 | Crate | Role |
 | --- | --- |
-| `overtrue-pinyin` | Framework-agnostic core |
-| `overtrue-laravel-pinyin` | Service provider, config, dependency injection |
+| `overtrue-pinyin` | Conversion API, vendored dictionary, `PinyinList` / `HeteronymCollection` |
+| `overtrue-laravel-pinyin` | `OvertruePinyinServiceProvider`, `Section` config, container `Converter` |
 
-Dictionary data is vendored from the same lineage as overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/overtrue-pinyin/data/README.md`](crates/overtrue-pinyin/data/README.md).
+## Install
 
-## Install (Laravel Rust app)
+Rust **≥ 1.99**. Pin the framework:
+
+```toml
+laravel-rust = { version = "=0.2.0", default-features = false }
+```
 
 ```bash
 cargo add overtrue-laravel-pinyin --no-default-features
 ```
 
-Register the provider in `src/app.rs` (no package autodiscovery):
+Register in `src/app.rs`:
 
 ```rust
 use overtrue_laravel_pinyin::OvertruePinyinServiceProvider;
 
 Application::configure()
-    // ...
     .with_providers(|providers| {
         providers.add(OvertruePinyinServiceProvider);
     })
 ```
 
-Optional default tone via environment (`symbol` | `none` | `number`):
+## Configuration
 
-```env
-PINYIN_TONE_STYLE=symbol
-```
+| Env | Default | Meaning |
+| --- | --- | --- |
+| `PINYIN_TONE_STYLE` | `symbol` | Default tone for the injected `Converter`: `symbol` \| `none` \| `number` |
 
-## Usage in handlers
+Per-request overrides: use [`overtrue_pinyin::Pinyin`] helpers with an explicit [`ToneStyle`], or clone the injected converter with `.with_tone_style(...)`.
 
-Inject the shared converter (respects `PINYIN_TONE_STYLE` for plain `convert` calls):
+## Usage
 
 ```rust
 use laravel::container::Inject;
 use overtrue_laravel_pinyin::PinyinGateway;
 use overtrue_pinyin::{Pinyin, ToneStyle};
 
-async fn show_title(pinyin: Inject<PinyinGateway>) -> String {
-    // Default tone from config:
-    pinyin.convert("带着希望去旅行").to_string()
+async fn title(pinyin: Inject<PinyinGateway>) -> String {
+    pinyin.sentence("带着希望去旅行").to_string()
 }
 
 async fn slug() -> laravel::Result<String> {
-  // Explicit tone / static helpers (overtrue/pinyin-style):
-  let text = Pinyin::sentence("你好", ToneStyle::Symbol).to_string();
-  let slug = Pinyin::permalink("带着希望去旅行", "-")?;
-  Ok(format!("{text} / {slug}"))
+    Ok(Pinyin::permalink("带着希望去旅行", "-")?)
 }
 ```
 
 ### Tone styles
 
-| Style | Example |
+| `ToneStyle` | Example |
 | --- | --- |
-| `ToneStyle::Symbol` (default) | `nǐ hǎo` |
-| `ToneStyle::None` | `ni hao` |
-| `ToneStyle::Number` | `ni3 hao3` |
+| `Symbol` (default) | `nǐ hǎo` |
+| `None` | `ni hao` |
+| `Number` | `ni3 hao3` |
 
-### Common operations (core API)
+### Core API (also available without Laravel)
 
 ```rust
 use overtrue_pinyin::{Pinyin, ToneStyle};
 
-let _ = Pinyin::sentence("带着希望去旅行，比到达终点更美好", ToneStyle::Symbol);
-let _ = Pinyin::full_sentence("ル是片假名，π是希腊字母", ToneStyle::None);
-let _ = Pinyin::name("单某某", ToneStyle::Symbol);
-let _ = Pinyin::passport_name("吕小布", ToneStyle::None);
-let _ = Pinyin::permalink("带着希望去旅行", "-").unwrap(); // dai-zhe-xi-wang-qu-lv-xing
-let _ = Pinyin::abbr_opts("CGV电影院", false, true).join(""); // CGVdyy
-let _ = Pinyin::name_abbr("单单单").join("-"); // s-d-d
-let het = Pinyin::heteronym("重庆", ToneStyle::Symbol, false);
+Pinyin::sentence("你好", ToneStyle::Symbol);
+Pinyin::full_sentence("ル是片假名，π是希腊字母", ToneStyle::None);
+Pinyin::name("单某某", ToneStyle::Symbol);
+Pinyin::passport_name("吕小布"); // default ToneStyle::None → lyu xiao bu
+Pinyin::heteronym("重庆", ToneStyle::Symbol, false).get("重");
+Pinyin::permalink("带着希望去旅行", "-")?;
 ```
 
-`PinyinList` implements `Display` (space-separated, like PHP `Collection::__toString`), plus `.join(sep)`, `.to_vec()`, and `[index]` access.
+`PinyinList`: `Display` (space-separated syllables), `.join(sep)`, `.to_vec()`, `[usize]`.
 
-### Name / passport / heteronym notes
+Also mirrors overtrue/pinyin `phrase`, `chars`, `heteronym_as_list`, and `Converter` builder flags (`yu_to_v`, `surname`, …).
 
-- **`name` / `name_abbr`**: first segment uses the surname dictionary (e.g. 单某某 → `shàn mǒu mǒu`).
-- **`passport_name`**: `ü` → `yu` spellings (`lyu`, `nyu`, …) per Chinese passport rules; default tone in PHP is `none` — pass `ToneStyle::None` in Rust.
-- **`heteronym`**: map of character → all readings; pass `as_list: true` for one entry per occurrence (PHP `heteronymAsList`).
-
-### Core only (no Laravel)
+### Core only
 
 ```bash
 cargo add overtrue-pinyin
 ```
 
-```rust
-use overtrue_pinyin::{Pinyin, ToneStyle};
+## Deviations from PHP (intentional)
 
-println!("{}", Pinyin::sentence("你好", ToneStyle::Symbol));
-```
+| PHP | Rust | Why |
+| --- | --- | --- |
+| Memory / cached / smart converter strategies | Single lazy-loaded dictionary | Simpler v1; typical web memory profile |
+| `permalink` throws | `Result<String>` | Idiomatic errors |
+| `Collection::map` | `join` / `to_vec` / `serde` | Rust collections |
+| `bin/pinyin` CLI | Not shipped | Library + Laravel integration |
+| Static `Pinyin::` class | `Pinyin` + `Converter` builder | No facades; Laravel uses `Inject<Converter>` |
 
-## For coding agents
+## Agents
 
-- Read **[AGENTS.md](AGENTS.md)** before editing this repo.
-- Parity tests live in `crates/overtrue-pinyin/tests/php_parity.rs`; extend them when changing conversion behavior.
-- Regenerate dictionary JSON only via `tools/gen_dictionary.php` after updating upstream overtrue/pinyin data.
+See **[AGENTS.md](AGENTS.md)**. Parity tests: `crates/overtrue-pinyin/tests/php_parity.rs`. Regenerate data: `tools/gen_dictionary.php`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — [LICENSE](LICENSE).

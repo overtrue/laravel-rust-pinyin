@@ -1,3 +1,5 @@
+//! Golden outputs aligned with overtrue/pinyin 6.x (generated from upstream PHP).
+
 use overtrue_pinyin::{HeteronymValue, Pinyin, ToneStyle};
 
 #[test]
@@ -25,15 +27,25 @@ fn name_surname() {
 }
 
 #[test]
-fn passport_names() {
+fn name_ouyang() {
     assert_eq!(
-        Pinyin::passport_name("吕小布", ToneStyle::None).to_string(),
-        "lyu xiao bu"
+        Pinyin::name("欧阳", ToneStyle::Symbol).to_string(),
+        "ōu yáng"
     );
+}
+
+#[test]
+fn name_dandan_dan() {
     assert_eq!(
-        Pinyin::passport_name("女小花", ToneStyle::None).to_string(),
-        "nyu xiao hua"
+        Pinyin::name("单单单", ToneStyle::Symbol).to_string(),
+        "shàn dān dān"
     );
+}
+
+#[test]
+fn passport_names_default_tone() {
+    assert_eq!(Pinyin::passport_name("吕小布").to_string(), "lyu xiao bu");
+    assert_eq!(Pinyin::passport_name("女小花").to_string(), "nyu xiao hua");
 }
 
 #[test]
@@ -46,14 +58,12 @@ fn permalink() {
 
 #[test]
 fn heteronym_chongqing() {
-    let map = Pinyin::heteronym("重庆", ToneStyle::Symbol, false).to_map();
-    match map.get("重").unwrap() {
-        HeteronymValue::Many(v) => {
-            assert_eq!(v, &["zhòng", "chóng", "tóng"]);
-        }
+    let het = Pinyin::heteronym("重庆", ToneStyle::Symbol, false);
+    match het.get("重").expect("重") {
+        HeteronymValue::Many(v) => assert_eq!(v, &["zhòng", "chóng", "tóng"]),
         other => panic!("expected many readings, got {other:?}"),
     }
-    match map.get("庆").unwrap() {
+    match het.get("庆").expect("庆") {
         HeteronymValue::One(s) => assert_eq!(s, "qìng"),
         other => panic!("expected one reading, got {other:?}"),
     }
@@ -74,9 +84,35 @@ fn abbr_preserve_english() {
 }
 
 #[test]
+fn abbr_movie_year() {
+    assert_eq!(Pinyin::abbr("你好2017！").join(""), "nh2017");
+}
+
+#[test]
 fn full_sentence_mixed_scripts() {
     assert_eq!(
         Pinyin::full_sentence("ル是片假名，π是希腊字母", ToneStyle::None).to_string(),
         "ル shi pian jia ming ，π shi xi la zi mu"
     );
+}
+
+#[test]
+fn phrase_strips_punctuation_tokens() {
+    assert_eq!(
+        Pinyin::phrase("你好，世界", ToneStyle::Symbol).to_string(),
+        "nǐ hǎo shì jiè"
+    );
+}
+
+#[test]
+fn chars_common_reading() {
+    let chars = Pinyin::chars("重庆", ToneStyle::None);
+    match chars.get("重").expect("重") {
+        HeteronymValue::One(s) => assert_eq!(s, "zhong"),
+        other => panic!("expected one reading, got {other:?}"),
+    }
+    match chars.get("庆").expect("庆") {
+        HeteronymValue::One(s) => assert_eq!(s, "qing"),
+        other => panic!("expected one reading, got {other:?}"),
+    }
 }

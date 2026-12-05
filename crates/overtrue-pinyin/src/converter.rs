@@ -122,7 +122,7 @@ impl Converter {
         }
 
         for segment in &DICTIONARY.word_segments {
-            string = strtr_segment(&string, segment);
+            string = strtr_segment(&string, segment.pairs(), segment.keys_longest_first());
         }
 
         self.split(&string)
@@ -267,21 +267,18 @@ fn is_hans(c: char) -> bool {
     )
 }
 
-fn strtr_segment(input: &str, pairs: &[(String, String)]) -> String {
+fn strtr_segment(input: &str, pairs: &[(String, String)], keys_longest_first: &[String]) -> String {
     if pairs.is_empty() {
         return input.to_owned();
     }
-
-    let mut keys: Vec<&String> = pairs.iter().map(|(k, _)| k).collect();
-    keys.sort_by_key(|k| std::cmp::Reverse(k.len()));
 
     let mut out = String::with_capacity(input.len() + 16);
     let mut rest = input;
     while !rest.is_empty() {
         let mut replaced = false;
-        for key in &keys {
+        for key in keys_longest_first {
             if rest.starts_with(key.as_str())
-                && let Some((_, value)) = pairs.iter().find(|(k, _)| k == *key)
+                && let Some((_, value)) = pairs.iter().find(|(k, _)| k == key)
             {
                 out.push_str(value);
                 rest = &rest[key.len()..];
@@ -296,4 +293,45 @@ fn strtr_segment(input: &str, pairs: &[(String, String)]) -> String {
         }
     }
     out
+}
+
+impl Converter {
+    /// Paragraph conversion using this converter's tone (overtrue/pinyin `sentence`).
+    #[must_use]
+    pub fn sentence(&self, text: &str) -> PinyinList {
+        self.clone().convert(text)
+    }
+
+    /// Like [`Self::sentence`] but keeps all non-Chinese characters (overtrue `fullSentence`).
+    #[must_use]
+    pub fn full_sentence(&self, text: &str) -> PinyinList {
+        self.clone().no_cleanup().convert(text)
+    }
+
+    /// Surname-aware name reading (overtrue `name`).
+    #[must_use]
+    pub fn name(&self, text: &str) -> PinyinList {
+        self.clone().surname().convert(text)
+    }
+
+    /// Passport spelling (`lyu` / `nyu`); uses [`ToneStyle::None`] regardless of instance tone.
+    #[must_use]
+    pub fn passport_name(&self, text: &str) -> PinyinList {
+        self.clone()
+            .surname()
+            .yu_to_yu()
+            .with_tone_style(ToneStyle::None)
+            .convert(text)
+    }
+
+    /// Permalink slug (overtrue `permalink`; always toneless).
+    pub fn permalink(&self, text: &str, delimiter: &str) -> crate::error::Result<String> {
+        crate::error::validate_permalink_delimiter(delimiter)?;
+        Ok(self
+            .clone()
+            .no_punctuation()
+            .no_tone()
+            .convert(text)
+            .join(delimiter))
+    }
 }

@@ -1,7 +1,12 @@
+use once_cell::sync::Lazy;
+use regex::Regex;
+
 use crate::collection::{HeteronymCollection, PinyinList};
 use crate::converter::Converter;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::tone::ToneStyle;
+
+static ABBR_MULTI_DIGIT: Lazy<Regex> = Lazy::new(|| Regex::new(r"\d{2,}").unwrap());
 
 /// Entry point mirroring overtrue/pinyin `Pinyin` static helpers.
 #[derive(Debug, Clone, Default)]
@@ -44,8 +49,14 @@ impl Pinyin {
             .convert(name)
     }
 
+    /// Passport name; default tone is [`ToneStyle::None`] (overtrue/pinyin `passportName`).
     #[must_use]
-    pub fn passport_name(name: &str, tone_style: ToneStyle) -> PinyinList {
+    pub fn passport_name(name: &str) -> PinyinList {
+        Self::passport_name_with_tone(name, ToneStyle::None)
+    }
+
+    #[must_use]
+    pub fn passport_name_with_tone(name: &str, tone_style: ToneStyle) -> PinyinList {
         Self::converter()
             .surname()
             .yu_to_yu()
@@ -76,9 +87,7 @@ impl Pinyin {
     }
 
     pub fn permalink(string: &str, delimiter: &str) -> Result<String> {
-        if !matches!(delimiter, "_" | "-" | "." | "") {
-            return Err(Error::InvalidDelimiter);
-        }
+        crate::error::validate_permalink_delimiter(delimiter)?;
         Ok(Self::converter()
             .no_punctuation()
             .no_tone()
@@ -119,7 +128,7 @@ fn abbr_token(source: &str, pinyin: &str, preserve_english: bool) -> String {
     if pinyin.chars().all(|c| c.is_ascii_digit()) {
         return pinyin.to_owned();
     }
-    if pinyin.len() >= 2 && pinyin.chars().filter(|c| c.is_ascii_digit()).count() >= 2 {
+    if ABBR_MULTI_DIGIT.is_match(pinyin) {
         return pinyin.to_owned();
     }
     pinyin

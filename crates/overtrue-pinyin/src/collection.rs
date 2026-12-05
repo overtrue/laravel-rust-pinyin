@@ -52,6 +52,15 @@ pub enum HeteronymValue {
 }
 
 impl HeteronymCollection {
+    /// Lookup by Han character (map mode), like PHP `$collection['重']`.
+    #[must_use]
+    pub fn get(&self, key: &str) -> Option<&HeteronymValue> {
+        match self {
+            Self::Map(map) => map.get(key),
+            Self::List(_) => None,
+        }
+    }
+
     #[must_use]
     pub fn to_map(&self) -> HashMap<String, HeteronymValue> {
         match self {

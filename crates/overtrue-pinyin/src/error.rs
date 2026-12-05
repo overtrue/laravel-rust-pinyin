@@ -7,3 +7,11 @@ pub enum Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+pub(crate) fn validate_permalink_delimiter(delimiter: &str) -> Result<()> {
+    if matches!(delimiter, "_" | "-" | "." | "") {
+        Ok(())
+    } else {
+        Err(Error::InvalidDelimiter)
+    }
+}
