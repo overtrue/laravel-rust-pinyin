@@ -15,9 +15,6 @@ if (!is_dir($dataDir)) {
 }
 
 $segments = [];
-foreach (glob($dataDir . '/words-*.php') as $path) {
-    sort($segments);
-}
 $paths = glob($dataDir . '/words-*.php') ?: [];
 sort($paths, SORT_NATURAL);
 
