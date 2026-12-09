@@ -1,6 +1,6 @@
 //! Golden outputs aligned with overtrue/pinyin 6.x (generated from upstream PHP).
 
-use overtrue_pinyin::{HeteronymValue, Pinyin, ToneStyle};
+use pinyin_rust::{HeteronymValue, Pinyin, ToneStyle};
 
 #[test]
 fn sentence_nihao() {

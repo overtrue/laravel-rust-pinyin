@@ -1,6 +1,6 @@
 [package]
-name = "overtrue-laravel-pinyin"
-description = "Laravel Rust integration for Overtrue Pinyin: service provider, config, and DI helpers."
+name = "laravel-pinyin-rust"
+description = "Laravel Rust integration for pinyin-rust: service provider, config, and DI helpers."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,11 +9,11 @@ repository.workspace = true
 authors.workspace = true
 
 [lib]
-name = "overtrue_laravel_pinyin"
+name = "laravel_pinyin_rust"
 
 [dependencies]
 laravel-rust = { workspace = true }
-overtrue-pinyin = { path = "../overtrue-pinyin" }
+pinyin-rust = { path = "../pinyin-rust", version = "0.1.0" }
 
 [dev-dependencies]
 laravel-rust = { workspace = true }

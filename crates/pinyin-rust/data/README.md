@@ -5,7 +5,7 @@ The file `dictionary.json` is generated from [overtrue/pinyin](https://github.co
 Regenerate (with a checkout of overtrue/pinyin):
 
 ```bash
-PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/overtrue-pinyin/data/dictionary.json
+PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/pinyin-rust/data/dictionary.json
 ```
 
 Upstream licenses: MIT (overtrue/pinyin). Keep this attribution when refreshing data.

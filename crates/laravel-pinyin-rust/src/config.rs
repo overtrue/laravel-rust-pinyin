@@ -1,7 +1,7 @@
 use laravel::config::Section;
-use overtrue_pinyin::ToneStyle;
+use pinyin_rust::ToneStyle;
 
-/// Package config (`config/overtrue_laravel_pinyin.rs` when published).
+/// Package config (`config/laravel_pinyin_rust.rs` when published).
 #[derive(Debug, Clone, Section)]
 pub struct OvertruePinyinConfig {
     /// Default tone style for injected converter (`symbol`, `none`, `number`).

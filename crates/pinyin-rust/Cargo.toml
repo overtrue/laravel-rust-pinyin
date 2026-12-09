@@ -1,5 +1,5 @@
 [package]
-name = "overtrue-pinyin"
+name = "pinyin-rust"
 description = "Framework-agnostic Chinese-to-pinyin conversion (overtrue/pinyin 6.x API, Rust idioms)."
 version.workspace = true
 edition.workspace = true
@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "pinyin_rust"
 
 [dependencies]
 once_cell = { workspace = true }

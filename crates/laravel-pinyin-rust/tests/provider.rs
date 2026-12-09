@@ -1,6 +1,6 @@
 use laravel::foundation::Application;
-use overtrue_laravel_pinyin::{Pinyin, ToneStyle};
-use overtrue_pinyin::Converter;
+use laravel_pinyin_rust::{Pinyin, ToneStyle};
+use pinyin_rust::Converter;
 
 mod common;
 use common::create;

@@ -1427,6 +1427,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-pinyin-rust"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "pinyin-rust",
+]
+
+[[package]]
 name = "laravel-rust"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2196,25 +2204,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
-name = "overtrue-laravel-pinyin"
-version = "0.1.0"
-dependencies = [
- "laravel-rust",
- "overtrue-pinyin",
-]
-
-[[package]]
-name = "overtrue-pinyin"
-version = "0.1.0"
-dependencies = [
- "once_cell",
- "regex",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
 name = "parking_lot"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2248,6 +2237,17 @@ name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+
+[[package]]
+name = "pinyin-rust"
+version = "0.1.0"
+dependencies = [
+ "once_cell",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "pluralizer"
