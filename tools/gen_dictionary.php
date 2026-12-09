@@ -1,9 +1,9 @@
 #!/usr/bin/env php
 <?php
 /**
- * Generates compact dictionary bytes for overtrue-pinyin from overtrue/pinyin PHP data.
+ * Generates dictionary JSON for pinyin-rust from overtrue/pinyin PHP data.
  *
- * Usage: PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/overtrue-pinyin/data/dictionary.json
+ * Usage: PINYIN_PHP_DATA=/path/to/pinyin/data php tools/gen_dictionary.php > crates/pinyin-rust/data/dictionary.json
  */
 
 declare(strict_types=1);

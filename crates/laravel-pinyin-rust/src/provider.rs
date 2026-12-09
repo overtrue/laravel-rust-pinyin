@@ -3,7 +3,7 @@ use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 
 use crate::config::OvertruePinyinConfig;
-use overtrue_pinyin::Converter;
+use pinyin_rust::Converter;
 
 /// Registers Overtrue Pinyin config discovery and the shared [`Converter`].
 pub struct OvertruePinyinServiceProvider;

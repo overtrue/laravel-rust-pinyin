@@ -1,5 +1,5 @@
 use laravel::foundation::{Application, ApplicationBuilder};
-use overtrue_laravel_pinyin::OvertruePinyinServiceProvider;
+use laravel_pinyin_rust::OvertruePinyinServiceProvider;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()

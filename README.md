@@ -1,13 +1,13 @@
 # overtrue / Laravel Rust Pinyin
 
-Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` **0.2.x**), aligned with [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x**. Framework-agnostic core plus a thin service provider. No autodiscovery, no facades—use `Inject<Converter>` (alias `PinyinGateway`) in handlers. Dictionary lineage matches overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/overtrue-pinyin/data/README.md`](crates/overtrue-pinyin/data/README.md).
+Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` **0.2.x**), aligned with [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x**. Framework-agnostic core plus a thin service provider. No autodiscovery, no facades—use `Inject<Converter>` (alias `PinyinGateway`) in handlers. Dictionary lineage matches overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/pinyin-rust/data/README.md`](crates/pinyin-rust/data/README.md).
 
 ## Crates
 
 | Crate | Role |
 | --- | --- |
-| `overtrue-pinyin` | Conversion API, vendored dictionary, `PinyinList` / `HeteronymCollection` |
-| `overtrue-laravel-pinyin` | `OvertruePinyinServiceProvider`, `Section` config, container `Converter` |
+| `pinyin-rust` | Conversion API, vendored dictionary, `PinyinList` / `HeteronymCollection` |
+| `laravel-pinyin-rust` | `OvertruePinyinServiceProvider`, `Section` config, container `Converter` |
 
 ## Install
 
@@ -18,13 +18,13 @@ laravel-rust = { version = "=0.2.0", default-features = false }
 ```
 
 ```bash
-cargo add overtrue-laravel-pinyin --no-default-features
+cargo add laravel-pinyin-rust --no-default-features
 ```
 
 Register in `src/app.rs`:
 
 ```rust
-use overtrue_laravel_pinyin::OvertruePinyinServiceProvider;
+use laravel_pinyin_rust::OvertruePinyinServiceProvider;
 
 Application::configure()
     .with_providers(|providers| {
@@ -38,14 +38,14 @@ Application::configure()
 | --- | --- | --- |
 | `PINYIN_TONE_STYLE` | `symbol` | Default tone for the injected `Converter`: `symbol` \| `none` \| `number` |
 
-Per-request overrides: use [`overtrue_pinyin::Pinyin`] helpers with an explicit [`ToneStyle`], or clone the injected converter with `.with_tone_style(...)`.
+Per-request overrides: use [`pinyin_rust::Pinyin`] helpers with an explicit [`ToneStyle`], or clone the injected converter with `.with_tone_style(...)`.
 
 ## Usage
 
 ```rust
 use laravel::container::Inject;
-use overtrue_laravel_pinyin::PinyinGateway;
-use overtrue_pinyin::{Pinyin, ToneStyle};
+use laravel_pinyin_rust::PinyinGateway;
+use pinyin_rust::{Pinyin, ToneStyle};
 
 async fn title(pinyin: Inject<PinyinGateway>) -> String {
     pinyin.sentence("带着希望去旅行").to_string()
@@ -67,7 +67,7 @@ async fn slug() -> laravel::Result<String> {
 ### Core API (also available without Laravel)
 
 ```rust
-use overtrue_pinyin::{Pinyin, ToneStyle};
+use pinyin_rust::{Pinyin, ToneStyle};
 
 Pinyin::sentence("你好", ToneStyle::Symbol);
 Pinyin::full_sentence("ル是片假名，π是希腊字母", ToneStyle::None);
@@ -84,7 +84,7 @@ Also mirrors overtrue/pinyin `phrase`, `chars`, `heteronym_as_list`, and `Conver
 ### Core only
 
 ```bash
-cargo add overtrue-pinyin
+cargo add pinyin-rust
 ```
 
 ## Deviations from PHP (intentional)
@@ -99,7 +99,7 @@ cargo add overtrue-pinyin
 
 ## Agents
 
-See **[AGENTS.md](AGENTS.md)**. Parity tests: `crates/overtrue-pinyin/tests/php_parity.rs`. Regenerate data: `tools/gen_dictionary.php`.
+See **[AGENTS.md](AGENTS.md)**. Parity tests: `crates/pinyin-rust/tests/php_parity.rs`. Regenerate data: `tools/gen_dictionary.php`.
 
 ## License
 
