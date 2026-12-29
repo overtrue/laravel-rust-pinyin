@@ -1,6 +1,6 @@
 # overtrue / Laravel Rust Pinyin
 
-Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` **0.2.x**), aligned with [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x**. Framework-agnostic core plus a thin service provider. No autodiscovery, no facades—use `Inject<Converter>` (alias `PinyinGateway`) in handlers. Dictionary lineage matches overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/overtrue-pinyin/data/README.md`](crates/overtrue-pinyin/data/README.md).
+Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` **0.7.0**), aligned with [overtrue/pinyin](https://github.com/overtrue/pinyin) **6.x**. Framework-agnostic core plus a thin service provider. No autodiscovery, no facades—use `Inject<Converter>` (alias `PinyinGateway`) in handlers. Dictionary lineage matches overtrue/pinyin ([mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)); see [`crates/overtrue-pinyin/data/README.md`](crates/overtrue-pinyin/data/README.md).
 
 ## Crates
 
@@ -14,7 +14,7 @@ Chinese → pinyin for [Laravel Rust](https://laravel.com/rust) (`laravel-rust` 
 Rust **≥ 1.99**. Pin the framework:
 
 ```toml
-laravel-rust = { version = "=0.2.0", default-features = false }
+laravel-rust = { version = "=0.7.0", default-features = false }
 ```
 
 ```bash

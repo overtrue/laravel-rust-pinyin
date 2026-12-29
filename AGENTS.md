@@ -14,7 +14,7 @@ crates/overtrue-laravel-pinyin/   # OvertruePinyinServiceProvider, PINYIN_TONE_S
 ## Rules
 
 1. Crates: **`overtrue-pinyin`**, **`overtrue-laravel-pinyin`** only.
-2. **`laravel-rust = "=0.2.0"`**, `default-features = false`.
+2. **`laravel-rust = "=0.7.0"`**, `default-features = false`.
 3. Register `OvertruePinyinServiceProvider` via `with_providers` (no autodiscovery).
 4. Handlers: `Inject<PinyinGateway>` → `.sentence()` / `.name()`; overrides via `Pinyin::*` + `ToneStyle`.
 5. Dictionary: regenerate with `PINYIN_PHP_DATA=... php tools/gen_dictionary.php` → `data/dictionary.json` (from overtrue/pinyin `data/*.php`).
